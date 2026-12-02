@@ -1,0 +1,85 @@
+# Laporan Praktikum Basis Data - Pertemuan 10
+**Nama:** [isi] **NIM:** 25430041 **Kelas:** [isi] **Tanggal:** [isi] **Asisten/Dosen:** [isi]
+
+## 1. Tujuan Praktikum
+> Bahasa sendiri, maks. 5 baris. Draf: (1) INNER JOIN berdasarkan kunci primer dan kunci tamu; (2) LEFT JOIN untuk data tanpa pasangan; (3) JOIN dengan agregasi untuk KI lintas tabel; (4) mengenali dan mencegah perkalian Kartesius.
+
+## 2. Ringkasan Dasar Teori
+> Maks. setengah halaman, bahasa sendiri. Poin: JOIN menyatukan kembali data yang dipecah normalisasi melalui pasangan FK-PK, sehingga tiap JOIN dapat ditunjuk sebagai garis relasi di ERD; INNER JOIN hanya baris berpasangan, LEFT JOIN semua baris kiri dengan NULL bila tak berpasangan; tanpa syarat penggabungan terjadi perkalian Kartesius.
+
+## 3. Hasil Langkah Percobaan
+> Setiap tangkapan layar memuat akun dan jam sistem. Kueri ada di `p10_join_kopma_25430041.sql`.
+
+### 3.1 INNER JOIN, KI-02 (D.1)
+![KI-02 barang terlaris Oktober](img/p10_ki02.png)
+Keterangan: [jalur ERD: barang, detail_penjualan, penjualan; harapan buku: Roti Cokelat (18) teratas disusul Penghapus (15); hasil nyata ......]
+
+### 3.2 JOIN tiga tabel, KI-04 (D.2)
+![KI-04 anggota belanja terbesar](img/p10_ki04.png)
+Keterangan: [jalur ERD: anggota, penjualan, detail_penjualan; cocok dengan Gambar 10.2/tidak]
+
+### 3.3 LEFT JOIN (D.3)
+![Barang yang belum pernah terjual](img/p10_leftjoin.png)
+Keterangan: [harapan buku: MKN-004 Wafer Cokelat; hasil nyata ......]
+
+![Hasil dengan COUNT(*)](img/p10_count_star.png)
+Keterangan: [yang berubah dibanding COUNT(d.id_barang): ......]
+
+### 3.4 Perkalian Kartesius (D.4)
+![Jumlah baris Kartesius](img/p10_kartesius.png)
+![Jumlah baris setelah syarat ON](img/p10_kartesius_fix.png)
+Keterangan: [harapan buku: 75 x 146 = 10.950 baris, setelah ON menjadi 146; hasil nyata ......]
+
+## 4. Jawaban Titik Analisis
+
+**Titik Analisis 1.** Petugas gudang perlu tahu bahwa Roti Cokelat paling laku di Oktober sekaligus stoknya di bawah batas minimum: artinya risiko kehabisan tinggi dan perlu pemesanan ulang segera, lengkap dengan stok, batas minimum, dan jumlah terjual. Kueri usulan: JOIN `barang`, `detail_penjualan`, dan `penjualan`, dengan WHERE `stok_barang < stok_min_barang` dan rentang Oktober, dikelompokkan per barang, diurutkan menurut `terjual_okt` menurun (ada di berkas kueri).
+
+**Titik Analisis 2.** Pada LEFT JOIN, barang yang tidak punya pasangan tetap menghasilkan satu baris dengan kolom `d.*` bernilai NULL. `COUNT(*)` menghitung baris itu sehingga bernilai 1 dan barang hilang dari `HAVING COUNT(*) = 0`. `COUNT(d.id_barang)` mengabaikan NULL sehingga bernilai 0. Ini sesuai tabel perilaku COUNT di Modul 9: COUNT(*) menghitung semua baris, COUNT(kolom) hanya nilai bukan NULL.
+
+**Titik Analisis 3.** Jalankan `COUNT(*)` pada JOIN-nya lebih dulu sebelum agregasi. Pada JOIN satu-ke-banyak yang benar, jumlah baris sama dengan jumlah baris tabel anak. Jika hasilnya mendekati jumlah baris kiri dikali jumlah baris kanan (di sini 75 x 146), ada syarat ON yang hilang.
+
+## 5. Hasil Latihan dan Modifikasi
+**E1.** Nota Oktober beserta kasir dan anggota; pembeli umum tampil "Umum" dengan `LEFT JOIN anggota` dan `IFNULL`.
+![Latihan E1](img/p10_e1.png)
+Keterangan: [jumlah baris nyata ......; harapan buku 36 nota bulan Oktober]
+
+**E2.** Bukti AB-04: nota pulpen sebelum dan sesudah 15 Oktober menampilkan `harga_satuan_detail_penjualan` (harga saat nota) berbeda dari `harga_jual_barang` (harga sekarang). Harga nota lama tetap karena disalin ke detail, bukan merujuk `barang`.
+![Latihan E2](img/p10_e2.png)
+Keterangan: [harga sebelum ......, sesudah ......, harga sekarang ......]
+
+## 6. Tugas Mandiri: Milestone Proyek 10
+> Wajib dari pekerjaan Anda sendiri (tema Perpustakaan).
+- `p10_join_25430041.sql`: minimal 5 kueri lintas tabel untuk KI proyek; minimal satu kueri tiga tabel, satu LEFT JOIN data tanpa pasangan, satu self join atau JOIN dengan agregasi; komentar jalur ERD milik Anda pada tiap kueri.
+
+| No | Kueri | KI | Jalur ERD | Jenis JOIN | Hasil nyata |
+|---|---|---|---|---|---|
+| [isi] | [isi] | [isi] | [isi] | [isi] | [isi] |
+
+![Kueri proyek 1](img/p10_proyek_1.png)
+![Kueri proyek 2 (tiga tabel)](img/p10_proyek_2_tigatabel.png)
+![Kueri proyek 3 (LEFT JOIN)](img/p10_proyek_3_leftjoin.png)
+![Kueri proyek 4 (self join atau agregasi)](img/p10_proyek_4.png)
+![Kueri proyek 5](img/p10_proyek_5.png)
+
+Analisis perbedaan hasil antarjenis JOIN pada data proyek: [bandingkan INNER dan LEFT pada tabel yang sama, tulis sendiri].
+
+## 7. Pembahasan dan Kendala
+> Dari pengalaman sendiri. Contoh yang mungkin: ERROR 1052 (kolom ambigu, awali dengan alias tabel), LEFT JOIN berubah menjadi INNER JOIN karena syarat tabel kanan di WHERE, angka terlalu besar karena Kartesius.
+- [isi]
+
+## 8. Kesimpulan
+> 2-4 kalimat, bahasa sendiri.
+
+## 9. Pernyataan Penggunaan AI
+> Isi jujur.
+
+## 10. Bukti Git
+- Hash commit: [isi] · Pesan commit: `p10: join kopma`
+
+## Checklist
+- [ ] Berkas `p10_join_<NIM>.sql` (kueri relasional)
+- [ ] Tangkapan layar INNER dan LEFT JOIN, termasuk data tanpa pasangan
+- [ ] Analisis perbedaan hasil antarjenis JOIN pada data proyek
+- [ ] Titik Analisis 1-3, Latihan E1-E2
+- [ ] Milestone 10: 5 kueri, tiga tabel, LEFT JOIN, self join/agregasi, jalur ERD di komentar
+- [ ] Pembahasan, kesimpulan, pernyataan AI, bukti Git
